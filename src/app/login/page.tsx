@@ -62,6 +62,7 @@ export default function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow"
       >
+        <img src="/logo.png" alt="Logo Đại học Hải Phòng" className="mx-auto h-20 w-auto" />
         <h1 className="text-xl font-bold text-blue-700">
           {isRegister ? "Đăng ký tài khoản sinh viên" : "Đăng nhập"}
         </h1>

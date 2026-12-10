@@ -26,9 +26,6 @@ export default function DashboardPage() {
       if (!user) return router.replace("/login");
       const { data } = await supabase
         .from("profiles").select("*").eq("id", user.id).single();
-        const check = await supabase.from("profiles").select("*").eq("id", user.id);
-if (check.error) alert(check.error.message);
-else if (check.data.length === 0) alert("Không có hồ sơ cho id: " + user.id);
       const list = await supabase.from("announcements").select("*")
         .order("created_at", { ascending: false });
       setProfile(data);
@@ -46,10 +43,13 @@ else if (check.data.length === 0) alert("Không có hồ sơ cho id: " + user.id
   if (loading) return <p className="p-6">Đang tải...</p>;
   if (!profile) return <p className="p-6">Không tìm thấy hồ sơ người dùng.</p>;
 
+  const buttonClass =
+    "mb-6 inline-block rounded-lg bg-blue-600 px-4 py-2 text-white";
+
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800">
       <header className="flex flex-wrap items-center justify-between gap-2 bg-blue-700 px-6 py-3 text-white">
-        <span className="font-semibold">Quản lý đồ án - Khoa CNTT ĐH Hải Phòng</span>
+        <span className="flex items-center gap-2 font-semibold"><img src="/logo.png" alt="" className="h-9 w-auto rounded bg-white p-1" />Quản lý đồ án - Khoa CNTT ĐH Hải Phòng</span>
         <div className="flex items-center gap-4 text-sm">
           <span>{profile.full_name} ({roleLabel[profile.role]})</span>
           <Link href="/doi-mat-khau" className="underline">Đổi mật khẩu</Link>
@@ -61,11 +61,33 @@ else if (check.data.length === 0) alert("Không có hồ sơ cho id: " + user.id
 
       <section className="max-w-3xl p-6">
         {profile.role === "admin" && (
-          <Link href="/admin/users"
-            className="mb-6 inline-block rounded-lg bg-blue-600 px-4 py-2 text-white">
+          <Link href="/admin/users" className={buttonClass}>
             Vào trang quản trị
           </Link>
         )}
+        {profile.role === "student" && (
+          <Link href="/topics" className={buttonClass}>
+            Đăng ký đề tài
+          </Link>
+        )}
+
+        {profile.role === "student" && (
+          <Link href="/reports" className="mb-6 ml-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-white">
+            Báo cáo tiến độ
+          </Link>
+        )}
+        {profile.role === "teacher" && (
+          <Link href="/teacher" className="mb-6 inline-block rounded-lg bg-blue-600 px-4 py-2 text-white">
+            Đề tài hướng dẫn
+          </Link>
+        )}
+
+        <Link href="/scores" className="mb-6 ml-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-white">
+          Điểm đồ án
+        </Link>
+        <Link href="/schedule" className="mb-6 ml-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-white">
+          Lịch bảo vệ
+        </Link>
         <h2 className="mb-3 text-xl font-bold">Thông báo</h2>
         {news.length === 0 && <p>Chưa có thông báo.</p>}
         {news.map((n) => (

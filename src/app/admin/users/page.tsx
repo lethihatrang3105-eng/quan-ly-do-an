@@ -36,6 +36,30 @@ export default function UsersPage() {
     setUsers(await fetchUsers());
   }
 
+  async function call(name: string, args: Record<string, string>) {
+    const { error } = await supabase.rpc(name, args);
+    alert(error ? error.message : "Đã thực hiện");
+    setUsers(await fetchUsers());
+  }
+
+  function edit(u: User) {
+    const new_name = prompt("Họ và tên", u.full_name)?.trim();
+    if (!new_name) return;
+    const new_code = prompt("Mã số", u.student_code ?? "")?.trim();
+    if (!new_code) return;
+    call("admin_update_user", { uid: u.id, new_name, new_code });
+  }
+
+  function resetPassword(u: User) {
+    const new_password = prompt("Mật khẩu mới cho " + u.full_name, "123456");
+    if (new_password) call("admin_reset_password", { uid: u.id, new_password });
+  }
+
+  function remove(u: User) {
+    if (confirm("Xoá " + u.full_name + "? Đề tài và báo cáo của người này cũng bị xoá."))
+      call("admin_delete_user", { uid: u.id });
+  }
+
   const k = keyword.toLowerCase();
   const shown = users.filter((u) =>
     `${u.full_name} ${u.student_code ?? ""}`.toLowerCase().includes(k)
@@ -58,6 +82,7 @@ export default function UsersPage() {
               <th className="p-3">Mã</th>
               <th className="p-3">Vai trò</th>
               <th className="p-3">Chuyên ngành</th>
+              <th className="p-3">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -83,6 +108,11 @@ export default function UsersPage() {
                       <option key={m.id} value={m.id}>{m.name}</option>
                     ))}
                   </select>
+                </td>
+                <td className="space-x-3 whitespace-nowrap p-3">
+                  <button onClick={() => edit(u)} className="text-blue-600">Sửa</button>
+                  <button onClick={() => resetPassword(u)} className="text-blue-600">Đặt lại MK</button>
+                  <button onClick={() => remove(u)} className="text-red-600">Xoá</button>
                 </td>
               </tr>
             ))}
